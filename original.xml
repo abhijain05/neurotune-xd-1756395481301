@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WebDynpro xmlns="http://www.sap.com/wd/webdynpro">
+  <View name="OrderListView">
+    <Title>SAPUI5 App</Title>
+    <FlowLayout id="MainFlowLayout" layoutData="{}">
+      <!-- Search Section -->
+      <MatrixLayout id="SearchLayout" columns="2" cellSpacing="5px" layoutData="{}">
+        <InputField id="SearchInputField" placeholder="Search" value="{/SearchTerm}" width="300px">
+          <MatrixData rowSpan="1" colSpan="1" vAlign="Center" hAlign="Left"/>
+        </InputField>
+        <Button id="GoButton" text="Go" onAction="onActionGo">
+          <MatrixData rowSpan="1" colSpan="1" vAlign="Center" hAlign="Left"/>
+        </Button>
+      </MatrixLayout>
+
+      <!-- Filter Section -->
+      <TextView id="FilterHeader" text="Filter" design="H2" layoutData="{}"/>
+      <MatrixLayout id="FilterLayout" columns="2" cellSpacing="5px" layoutData="{}">
+        <Label id="StatusLabel" text="Status" labelFor="StatusDropDown">
+          <MatrixData rowSpan="1" colSpan="1" vAlign="Center" hAlign="Left"/>
+        </Label>
+        <DropDownByIndex id="StatusDropDown" dataSource="{/StatusOptions}" value="{/FilterStatus}" text="{StatusText}" key="{StatusCode}" onAction="onActionFilterStatusChange">
+          <MatrixData rowSpan="1" colSpan="1" vAlign="Center" hAlign="Left"/>
+        </DropDownByIndex>
+      </MatrixLayout>
+
+      <!-- Table Section -->
+      <Table id="OrderTable" dataSource="{/OrderList}" visibleRowCount="4" width="100%" layoutData="{}">
+        <Columns>
+          <Column id="OrderIDColumn">
+            <TextView id="OrderIDHeader" text="Order ID" design="Bold"/>
+            <Template>
+              <TextView id="OrderIDCell" text="{OrderID}"/>
+            </Template>
+          </Column>
+          <Column id="ProductColumn">
+            <TextView id="ProductHeader" text="Product" design="Bold"/>
+            <Template>
+              <TextView id="ProductCell" text="{Product}"/>
+            </Template>
+          </Column>
+          <Column id="StatusColumn">
+            <TextView id="StatusHeader" text="Status" design="Bold"/>
+            <Template>
+              <TextView id="StatusCell" text="{Status}"/>
+            </Template>
+          </Column>
+          <Column id="AmountColumn">
+            <TextView id="AmountHeader" text="Amount" design="Bold"/>
+            <Template>
+              <TextView id="AmountCell" text="{AmountText}"/>
+            </Template>
+          </Column>
+        </Columns>
+      </Table>
+    </FlowLayout>
+  </View>
+  <Controller name="OrderListViewController">
+    <Context>
+      <Node name="Context" type="Singleton">
+        <Attribute name="SearchTerm" type="String" />
+        <Attribute name="FilterStatus" type="String" />
+      </Node>
+      <Node name="StatusOptions" type="Table" cardinality="0..n">
+        <NodeElement name="StatusOption">
+          <Attribute name="StatusCode" type="String" />
+          <Attribute name="StatusText" type="String" />
+        </NodeElement>
+      </Node>
+      <Node name="OrderList" type="Table" cardinality="0..n">
+        <NodeElement name="Order">
+          <Attribute name="OrderID" type="String" />
+          <Attribute name="Product" type="String" />
+          <Attribute name="Status" type="String" />
+          <Attribute name="Amount" type="Decimal" />
+          <Attribute name="AmountText" type="String" />
+        </NodeElement>
+      </Node>
+    </Context>
+    <Methods>
+      <Method name="wdDoInit">
+        <Source>
+          <![CDATA[
+          // Initialize Status Options for Dropdown
+          IWDNode statusOptionsNode = wdContext.nodeStatusOptions();
+          
+          // Add the 'Status' option as the first one, which appears selected in the image
+          IWDNodeElement statusOption0 = statusOptionsNode.createAndAddElement();
+          statusOption0.setAttribute("StatusCode", "STATUS_PROMPT"); 
+          statusOption0.setAttribute("StatusText", "Status");
+
+          IWDNodeElement statusOption1 = statusOptionsNode.createAndAddElement();
+          statusOption1.setAttribute("StatusCode", "ALL");
+          statusOption1.setAttribute("StatusText", "All");
+
+          IWDNodeElement statusOption2 = statusOptionsNode.createAndAddElement();
+          statusOption2.setAttribute("StatusCode", "IN_PROCESS");
+          statusOption2.setAttribute("StatusText", "In Process");
+
+          IWDNodeElement statusOption3 = statusOptionsNode.createAndAddElement();
+          statusOption3.setAttribute("StatusCode", "SHIPPED");
+          statusOption3.setAttribute("StatusText", "Shipped");
+
+          // Set initial filter status to "Status" based on the image's dropdown display
+          wdContext.currentContextElement().setFilterStatus("STATUS_PROMPT");
+
+          // Initialize Order List
+          IWDNode orderListNode = wdContext.nodeOrderList();
+          
+          IWDNodeElement order1 = orderListNode.createAndAddElement();
+          order1.setAttribute("OrderID", "050");
+          order1.setAttribute("Product", "Lamp");
+          order1.setAttribute("Status", "In Process");
+          order1.setAttribute("Amount", new java.math.BigDecimal("45.00"));
+          order1.setAttribute("AmountText", "€ 45,00");
+
+          IWDNodeElement order2 = orderListNode.createAndAddElement();
+          order2.setAttribute("OrderID", "081");
+          order2.setAttribute("Product", "Phone");
+          order2.setAttribute("Status", "Shipped");
+          order2.setAttribute("Amount", new java.math.BigDecimal("200.00"));
+          order2.setAttribute("AmountText", "€ 200,00");
+
+          IWDNodeElement order3 = orderListNode.createAndAddElement();
+          order3.setAttribute("OrderID", "109");
+          order3.setAttribute("Product", "Tablet");
+          order3.setAttribute("Status", "Shipped");
+          order3.setAttribute("Amount", new java.math.BigDecimal("300.00"));
+          order3.setAttribute("AmountText", "€ 300,00");
+
+          IWDNodeElement order4 = orderListNode.createAndAddElement();
+          order4.setAttribute("OrderID", "123");
+          order4.setAttribute("Product", "Chair");
+          order4.setAttribute("Amount", new java.math.BigDecimal("70.00"));
+          order4.setAttribute("Status", "In Process");
+          order4.setAttribute("AmountText", "€ 70,00");
+          ]]>
+        </Source>
+      </Method>
+
+      <Method name="onActionGo">
+        <Action name="onActionGo" type="UI" />
+        <Source>
+          <![CDATA[
+          String searchTerm = wdContext.currentContextElement().getSearchTerm();
+          // Placeholder for search logic
+          wdComponentAPI.getMessageManager().reportMessage(
+            IWDMessageManager.ET_F_MESSAGE_TYPE.INFORMATION,
+            "Search executed for: " + (searchTerm != null ? searchTerm : "empty"),
+            null, null, false);
+          // Example: Filter order list based on searchTerm
+          ]]>
+        </Source>
+      </Method>
+
+      <Method name="onActionFilterStatusChange">
+        <Action name="onActionFilterStatusChange" type="UI" />
+        <Source>
+          <![CDATA[
+          String selectedStatus = wdContext.currentContextElement().getFilterStatus();
+          // Placeholder for filter status change logic
+          wdComponentAPI.getMessageManager().reportMessage(
+            IWDMessageManager.ET_F_MESSAGE_TYPE.INFORMATION,
+            "Filter applied for status: " + (selectedStatus != null ? selectedStatus : "empty"),
+            null, null, false);
+          // Example: Filter order list based on selectedStatus
+          ]]>
+        </Source>
+      </Method>
+    </Methods>
+  </Controller>
+</WebDynpro>
